@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ clinic_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'office/app.css' %}">
+<script defer src="{% static 'office/app.js' %}"></script>
+</head><body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="{% url 'patients' %}">
+    <svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 7c-4-3-11-3-13 4-2 5 2 11 4 17 2 7 5 8 7 1l2-6 2 6c2 7 5 6 7-1 2-6 6-12 4-17-2-7-9-7-13-4z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 12c-3 1-5 1-7 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span><strong>{{ clinic_name }}</strong><small>Dental office simulation</small></span>
+  </a>
+  {% if user.is_authenticated %}
+  <nav class="global-nav" aria-label="Main navigation">
+    <a href="{% url 'patients' %}" {% if nav == 'patients' %}aria-current="page"{% endif %}>{% if user.is_staff %}Master patients{% else %}Patients{% endif %}</a>
+    {% if user.is_staff %}<a href="{% url 'instructor' %}" {% if nav == 'instructor' %}aria-current="page"{% endif %}>Instructor</a>
+    <a href="{% url 'catalog' %}" {% if nav == 'catalog' %}aria-current="page"{% endif %}>Procedure catalog</a>{% endif %}
+  </nav>
+  <div class="account"><span class="role-label">{% if user.is_staff %}Instructor{% else %}Student office{% endif %}</span><span class="account-name">{{ user.display_name }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">Sign out</button></form>
+  </div>
+  {% else %}<span class="training">SIMULATION ONLY</span>{% endif %}
+</header>
+<main id="main" class="{% block main_class %}main{% endblock %}">
+{% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="app-footer"><span>Simulation only · Fictional patients and authorized de-identified educational images.</span><span>CAL Dental Charting · Platform preview 0.1</span></footer>
+</body></html>

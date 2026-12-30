@@ -1,0 +1,2 @@
+{% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+<div class="form-grid">{% for field in form.visible_fields %}{% include "office/field.html" %}{% endfor %}</div>

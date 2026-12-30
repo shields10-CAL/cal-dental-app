@@ -1,0 +1,11 @@
+{% extends "office/base.html" %}
+{% block main_class %}login-main{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <div class="login-intro"><div class="eyebrow">CAL CAREER AND TECHNICAL EDUCATION</div><h1>Welcome to your<br>dental office.</h1><p>Manage patients, review radiographs, and practice documenting clinical encounters in an independent simulated office.</p><div class="login-mark"><svg viewBox="0 0 100 110" fill="none" aria-hidden="true"><path d="M50 17C37 4 14 8 10 28 7 44 19 58 22 79s14 28 20 8l8-24 8 24c6 20 17 13 20-8s15-35 12-51C86 8 63 4 50 17Z" stroke="currentColor" stroke-width="2"/><path d="M50 17c9 8 19 10 28 7M50 17c-9 8-19 10-28 7" stroke="currentColor" stroke-width="2"/></svg></div></div>
+  <section class="card login-card"><h2>Sign in</h2><p class="muted">Use the email and password provided by your instructor.</p>
+    <form method="post">{% csrf_token %}{% include "office/fields.html" %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="button primary full" type="submit">Sign in</button></form>
+    <p class="small muted">Need a password reset? Contact your instructor.</p>
+  </section>
+</div>
+{% endblock %}

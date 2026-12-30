@@ -1,0 +1,23 @@
+{% extends "office/base.html" %}
+{% block title %}{{ patient.full_name }} · {{ clinic_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'patients' %}">← Patient directory</a>
+<section class="patient-header"><span class="avatar large">{{ patient.initials }}</span><div class="patient-identity"><h1>{{ patient.full_name }}</h1><div class="identity-meta"><span class="mono">{{ patient.record_number }}</span><span>•</span><span>{% if patient.date_of_birth %}DOB {{ patient.date_of_birth|date:"M j, Y" }} · {{ patient.age }} years{% else %}DOB not supplied{% endif %}</span><span>•</span><span>Adult dentition</span></div></div><div class="patient-actions"><span class="tag {% if not patient.master_id %}teal{% endif %}">{% if user.is_staff %}Master record{% elif patient.master_id %}Preloaded record{% else %}Created in your office{% endif %}</span><a class="button primary" href="{% url 'report' patient.pk %}">Export patient</a></div></section>
+<nav class="patient-tabs" aria-label="Patient record sections">{% for key,label in tabs %}<a href="{% url 'patient' patient.pk key %}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if section == 'overview' %}
+  {% include "office/overview.html" %}
+{% elif section == 'demographics' or section == 'history' %}
+  <div class="card pad"><div class="section-heading"><div><h2>{% if section == 'demographics' %}Patient demographics{% else %}Medical history{% endif %}</h2><p class="muted">{% if section == 'history' %}Record supplied information only. Blank indicates not supplied.{% else %}Contact, intake, prior office, and insurance information.{% endif %}</p></div><span class="small muted">* Required</span></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ patient.revision }}">{% include "office/fields.html" %}<div class="form-actions"><button class="button primary">Save changes</button></div></form></div>
+{% elif section == 'odontogram' or section == 'periodontal' %}
+  <section class="card chart-placeholder"><div class="panel-bar"><div><h2>{% if section == 'odontogram' %}Dental chart{% else %}Periodontal examination{% endif %}</h2><p class="muted small">Adult dentition · Universal numbering</p></div><span class="tag">Integration pending</span></div><div class="placeholder-inner"><div class="placeholder-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="6" y="9" width="52" height="46" rx="5" stroke="currentColor" stroke-width="2"/><path d="M16 24h32M16 40h32M22 19v10M32 19v10M42 19v10M22 35v10M32 35v10M42 35v10" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></div><h2>{% if section == 'odontogram' %}Odontogram goes here{% else %}Periodontal chart goes here{% endif %}</h2><p>The independently developed charting prototype will be integrated after instructor review. No clinical chart data is stored here yet.</p></div></section>
+{% elif section == 'imaging' %}
+  {% include "office/imaging.html" %}
+{% elif section == 'visits' %}
+  {% include "office/visits.html" %}
+{% elif section == 'treatment' %}
+  {% include "office/treatment.html" %}
+{% elif section == 'activity' %}
+  <div class="two-col"><section class="card pad"><h2>Changes from starting record</h2><ul class="clean-list">{% for change in changes %}<li>{{ change }}</li>{% endfor %}</ul></section><section class="card pad"><h2>Record activity</h2><ul class="timeline">{% for event in patient.events.all %}<li><strong>{{ event.action }}</strong><small>{{ event.occurred_at|date:"M j, Y · g:i A" }} · {{ event.actor.display_name }}</small></li>{% empty %}<li>No activity yet.</li>{% endfor %}</ul></section></div>
+{% endif %}
+{% endblock %}

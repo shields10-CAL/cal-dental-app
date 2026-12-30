@@ -1,0 +1,16 @@
+<div class="section-heading"><div><h2>Radiographs</h2><p class="muted">Import and organize educational JPEG and PNG images.</p></div><a class="button primary" href="?new=1">＋ Import image</a></div>
+{% if show_form %}{% include "office/item_form.html" with item_name="radiograph" %}{% endif %}
+<div class="imaging-layout">
+ <section class="card image-list"><div class="panel-bar"><h3>Image library</h3><span class="muted small">{{ patient.images.count }} image{{ patient.images.count|pluralize }}</span></div>
+ {% for image in patient.images.all %}<a class="image-entry {% if viewing.pk == image.pk %}selected{% endif %}" href="?image={{ image.pk }}"><img src="{% url 'image_file' patient.pk image.pk %}" alt=""><span><strong>{{ image.title }}</strong><small>{{ image.get_image_type_display }} · {{ image.acquired_on|date:"M j, Y"|default:"Date unknown" }}</small></span></a>{% empty %}<p class="muted pad">No images imported yet.</p>{% endfor %}
+ </section>
+ <section class="card viewer">
+ {% if viewing %}
+ <div class="panel-bar"><div><h3>{{ viewing.title }}</h3><p class="muted small">{{ viewing.get_image_type_display }} · {{ viewing.region|default:"Region not specified" }}</p></div><a class="button small" href="?edit={{ viewing.pk }}&amp;image={{ viewing.pk }}">Edit metadata</a></div>
+
+ <div class="viewer-toolbar" aria-label="Image display controls"><label>Zoom <input id="zoom" type="range" min="50" max="250" value="100"></label><button class="button small" type="button" id="rotate">Rotate 90°</button><label>Brightness <input id="brightness" type="range" min="50" max="150" value="100"></label><label>Contrast <input id="contrast" type="range" min="50" max="200" value="100"></label><button class="button small" id="reset-view" type="button">Reset view</button></div>
+ <div class="viewer-canvas"><img id="radiograph-image" src="{% url 'image_file' patient.pk viewing.pk %}" alt="{{ viewing.title }}"></div>
+ <div class="pad details-grid"><div><dt>Acquired</dt><dd>{{ viewing.acquired_on|date:"M j, Y"|default:"Not supplied" }}</dd></div><div><dt>Imported</dt><dd>{{ viewing.imported_at|date:"M j, Y" }}</dd></div><div><dt>Source</dt><dd>{{ viewing.source|default:"Not supplied" }}</dd></div><div class="wide"><dt>Notes</dt><dd class="preserve">{{ viewing.notes|default:"—" }}</dd></div></div>
+ {% else %}<div class="viewer-canvas empty-viewer"><div><svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="7" width="38" height="34" rx="3" stroke="currentColor" stroke-width="2"/><path d="m9 34 10-13 8 7 5-6 7 12M32 16h.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><h3>No radiograph selected</h3><p>Import an image to review it here.</p><a class="button" href="?new=1">Import image</a></div></div>{% endif %}
+ </section>
+</div>

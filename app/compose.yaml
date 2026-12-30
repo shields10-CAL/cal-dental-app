@@ -1,0 +1,50 @@
+name: cal-dental-platform
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: dental
+      POSTGRES_USER: dental
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dental -d dental"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  app:
+    build: .
+    image: cal-dental-platform:0.1
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: dental
+      POSTGRES_USER: dental
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DENTAL_SECRET_KEY: ${DENTAL_SECRET_KEY:?Set DENTAL_SECRET_KEY in .env}
+      DENTAL_ALLOWED_HOSTS: ${DENTAL_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DENTAL_CSRF_ORIGINS: ${DENTAL_CSRF_ORIGINS:-}
+      DENTAL_SECURE_COOKIES: ${DENTAL_SECURE_COOKIES:-0}
+      DENTAL_MEDIA_ROOT: /data/media
+    ports:
+      - "${DENTAL_BIND:-127.0.0.1}:${DENTAL_PORT:-8788}:8080"
+    volumes:
+      - media-data:/data/media
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).read()"]
+      interval: 20s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  db-data:
+  media-data:

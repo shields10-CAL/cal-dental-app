@@ -1,0 +1,6 @@
+<div class="section-heading"><div><h2>Clinical encounters</h2><p class="muted">Dated visits, vitals, SOAP documentation and internal clinical notes.</p></div><a class="button primary" href="?new=1">＋ New visit</a></div>
+{% if show_form %}{% include "office/item_form.html" with item_name="visit" %}{% endif %}
+<div class="card"><div class="table-scroll"><table><thead><tr><th>Visit date</th><th>Reason for visit</th><th>Provider</th><th>Documentation</th><th></th></tr></thead><tbody>
+{% for visit in patient.visits.all %}<tr><td>{{ visit.date|date:"M j, Y" }}</td><td><strong>{{ visit.reason }}</strong></td><td>{{ visit.provider|default:"—" }}</td><td>{% if visit.clinical_note or visit.subjective or visit.objective or visit.assessment or visit.plan %}<span class="tag teal">Notes recorded</span>{% else %}<span class="tag">No notes</span>{% endif %}</td><td class="right"><a class="button small" href="?edit={{ visit.pk }}">Open visit →</a></td></tr>
+{% empty %}<tr><td colspan="5" class="empty-cell"><h3>No clinical encounters</h3><p>Create a dated encounter when the patient is seen.</p></td></tr>{% endfor %}
+</tbody></table></div></div>

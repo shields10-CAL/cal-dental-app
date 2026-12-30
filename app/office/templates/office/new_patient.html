@@ -1,0 +1,7 @@
+{% extends "office/base.html" %}{% block title %}New patient · {{ clinic_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'patients' %}">← Patient directory</a><div class="page-heading"><div><h1>New patient</h1><p class="muted">Enter the patient's fictional intake information. Unsupplied fields may remain blank.</p></div></div>
+<section class="card pad"><h2>Patient demographics</h2>
+<form method="post">{% csrf_token %}{% if duplicate %}<div class="notice warning">A patient with this name and date of birth already exists. Check the directory before creating a duplicate.<label class="check-inline"><input type="checkbox" name="confirm_duplicate" value="yes" required> Create a separate record anyway</label></div>{% endif %}
+{% include "office/fields.html" %}<div class="form-actions"><a class="button" href="{% url 'patients' %}">Cancel</a><button class="button primary">Create patient</button></div></form></section>
+{% endblock %}
