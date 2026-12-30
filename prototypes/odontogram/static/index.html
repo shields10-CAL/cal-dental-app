@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAL Dental Charting | Odontogram Prototype</title>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 7c-4-3-11-3-13 4-2 5 2 11 4 17 2 7 5 8 7 1l2-6 2 6c2 7 5 6 7-1 2-6 6-12 4-17-2-7-9-7-13-4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 12c-3 1-5 1-7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div><strong>CAL Dental Charting</strong><span>Clinical workspace prototype</span></div>
+  </div>
+  <span class="training-label">SIMULATION ONLY</span>
+</header>
+<main>
+  <section class="patient-bar" aria-label="Fictional patient">
+    <div class="patient-avatar" aria-hidden="true">MR</div>
+    <div class="patient-title"><h1>Morgan Rivera</h1><p>Demo patient · Adult dentition · Universal numbering</p></div>
+    <div class="patient-tools">
+      <span id="save-state" role="status">Saved in this browser</span>
+      <button id="blank" class="button secondary">Blank chart</button>
+      <button id="demo" class="button secondary">Load sample</button>
+      <button id="print" class="button primary">Print chart</button>
+    </div>
+  </section>
+  <nav class="view-tabs" aria-label="Clinical views">
+    <button class="tab active" data-view="odontogram" aria-pressed="true">Odontogram</button>
+    <button class="tab" data-view="periodontal" aria-pressed="false">Periodontal</button>
+    <button class="tab" data-view="history" aria-pressed="false">Change history</button>
+  </nav>
+  <section id="odontogram-view" class="workspace">
+    <div class="chart-column">
+      <section class="panel chart-panel">
+        <div class="panel-heading">
+          <div><h2>Dental chart</h2><p class="subline">Patient's right is on the left of the screen.</p></div>
+          <div class="chart-tools"><button class="button small" id="undo" title="Undo most recent chart change">↶ Undo</button><button class="button small" id="redo" title="Redo">↷ Redo</button></div>
+        </div>
+        <div class="legend" id="legend" aria-label="Chart status legend"></div>
+        <div class="chart-scroll" aria-label="All 32 teeth">
+          <div class="arch-inner">
+            <div class="orientation"><span>Patient right</span><span class="axis-name">Maxillary / Upper</span><span>Patient left</span></div>
+            <div id="upper" class="arch upper"></div>
+            <div class="midline"><span></span><span>Occlusal / incisal surfaces</span><span></span></div>
+            <div id="lower" class="arch lower"></div>
+            <div class="orientation bottom-orientation"><span>Patient right</span><span class="axis-name">Mandibular / Lower</span><span>Patient left</span></div>
+          </div>
+        </div>
+        <div class="chart-hint"><span><kbd>←</kbd> <kbd>→</kbd> move tooth · <kbd>↑</kbd> <kbd>↓</kbd> other arch · <kbd>Enter</kbd> open selection</span><span id="count" aria-live="polite">0 entries</span></div>
+      </section>
+      <section class="panel records-panel">
+        <div class="panel-heading">
+          <div><h2>Chart entries</h2><p class="subline">Findings and procedures are independent records.</p></div>
+          <label class="toggle-label"><input type="checkbox" id="only-selected"> Selected tooth only</label>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>Tooth</th><th>Finding / procedure</th><th>Surfaces</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead><tbody id="entry-list"></tbody></table></div>
+      </section>
+    </div>
+    <aside class="panel editor" aria-label="Selected tooth editor">
+      <div class="editor-header"><p class="overline">SELECTED TOOTH</p><div class="selected-head"><h2 id="selected-name"></h2><div class="tooth-step"><button id="prev-tooth" class="button small" title="Previous tooth number">−</button><button id="next-tooth" class="button small" title="Next tooth number">+</button></div></div><p class="selected-full" id="selected-full"></p></div>
+      <div class="selection-block">
+        <div id="detail-anatomy"></div>
+        <div class="surface-pick"><span class="small-label">SELECT SURFACE(S)</span><div id="surface-map" aria-label="Surface diagram"></div><span class="map-label" id="surface-side-label"></span></div>
+      </div>
+      <div id="surface-buttons" class="surface-buttons"></div>
+      <div id="surface-summary" class="selection-summary" aria-live="polite"></div>
+      <form id="entry-form">
+        <label for="type">Finding or procedure</label><select id="type"></select>
+        <label for="entry-status">Status</label><select id="entry-status"></select>
+        <label for="note">Clinical note <span class="optional">(optional)</span></label><textarea id="note" rows="2" maxlength="200" placeholder="Fictional case note only"></textarea>
+        <div id="form-error" role="alert" class="form-error"></div>
+        <div class="editor-actions"><button type="submit" id="apply" class="button primary">Add entry</button><button type="button" id="cancel" class="button secondary">Clear</button></div>
+      </form>
+      <div class="keyboard-tip"><strong>Quick entry</strong><p>With a tooth selected, press <kbd>M</kbd> <kbd>D</kbd> <kbd>B</kbd>/<kbd>F</kbd> <kbd>L</kbd> <kbd>O</kbd>/<kbd>I</kbd> to toggle surfaces. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to apply.</p></div>
+    </aside>
+  </section>
+  <section id="periodontal-view" class="panel other-view" hidden>
+    <div class="panel-heading"><div><h2>Periodontal examination</h2><p class="subline">Six sites per tooth · Probing depth in mm · bleeding status at each site</p></div></div>
+    <div class="perio-explainer"><span>Enter a depth, then press Enter or Tab to advance. Blank means not recorded. Select bleeding independently.</span><span class="training-label">PROVISIONAL SITE ORDER</span></div>
+    <div class="table-scroll perio-scroll"><table class="perio-table"><thead><tr><th rowspan="2">Tooth</th><th colspan="3">Facial / buccal</th><th colspan="3">Lingual</th></tr><tr><th>MB / MF</th><th>B / F</th><th>DB / DF</th><th>ML</th><th>L</th><th>DL</th></tr></thead><tbody id="perio-list"></tbody></table></div>
+  </section>
+  <section id="history-view" class="panel other-view" hidden>
+    <div class="panel-heading"><div><h2>Change history</h2><p class="subline">Local prototype activity, not a clinical audit log.</p></div></div>
+    <div id="history-list" class="history-list"></div>
+  </section>
+  <section id="print-report" aria-label="Print report"></section>
+  <footer>Training prototype · Fictional data only · Clinical markings and periodontal conventions pending instructor review. <span>v0.1</span></footer>
+</main>
+</body>
+</html>
